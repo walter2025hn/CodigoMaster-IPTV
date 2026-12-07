@@ -22,15 +22,15 @@ function classifyMedia(group: string, name: string, url: string, attrs: Record<s
   if (/^(series|serie|tv show|episode)$/.test(declared)) return 'series';
   if (/^(movie|movies|pelicula|peliculas|vod)$/.test(declared)) return 'movie';
 
-  const seriesGroup = /(^|[\\s|/_-])(series?|tv shows?|shows?|temporadas|episodios|anime)([\\s|/_-]|$)/.test(groupText);
-  const movieGroup = /(^|[\\s|/_-])(movies?|peliculas?|films?|cinema|cine|vod)([\\s|/_-]|$)/.test(groupText);
+  const seriesGroup = /(^|[\s|/_-])(series?|tv shows?|shows?|temporadas|episodios|anime)([\s|/_-]|$)/.test(groupText);
+  const movieGroup = /(^|[\s|/_-])(movies?|peliculas?|films?|cinema|cine|vod)([\s|/_-]|$)/.test(groupText);
   if (seriesGroup) return 'series';
   if (movieGroup) return 'movie';
 
   // Patrones inequívocos de episodios/temporadas y rutas VOD.
-  if (/(?:s\\d{1,2}\\s*e\\d{1,3}|\\d{1,2}x\\d{1,3}|temporada\\s*\\d+|capitulo\\s*\\d+)/i.test(nameText)) return 'series';
-  if (/(^|\\/)(series|shows?)(\\/|$)/.test(urlText)) return 'series';
-  if (/(^|\\/)(movie|movies|vod|peliculas?)(\\/|$)/.test(urlText)) return 'movie';
+  if (/(?:s\d{1,2}\s*e\d{1,3}|\d{1,2}x\d{1,3}|temporada\s*\d+|capitulo\s*\d+)/i.test(nameText)) return 'series';
+  if (/(^|\/)(series|shows?)(\/|$)/.test(urlText)) return 'series';
+  if (/(^|\/)(movie|movies|vod|peliculas?)(\/|$)/.test(urlText)) return 'movie';
 
   // Algunas listas marcan el tipo en atributos IPTV aunque el grupo sea genérico.
   if (/series?|episode|tvshow/.test(declared)) return 'series';
