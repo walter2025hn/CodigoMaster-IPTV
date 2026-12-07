@@ -1,19 +1,18 @@
 {
-  "name": "codigo-master-pc",
-  "version": "0.1.0",
+  "name": "codigo-master-pc-iptv",
+  "version": "1.0.0",
   "private": true,
-  "description": "Código Master PC - reproductor IPTV para Windows",
-  "main": "dist-electron/main.js",
+  "description": "Código Master PC IPTV - reproductor de escritorio para Windows",
+  "main": "dist-electron/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
-    "dist:win": "npm run build && electron-builder --win nsis"
+    "dist:win": "npm run typecheck && npm run build && electron-builder --win nsis"
   },
   "dependencies": {
     "hls.js": "^1.6.15",
     "lucide-react": "^0.468.0",
-    "mpegts.js": "^1.8.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -29,11 +28,11 @@
     "vite": "^6.0.5"
   },
   "build": {
-    "appId": "com.codigomaster.pc",
-    "productName": "Código Master PC",
+    "appId": "com.codigomaster.pcipv",
+    "productName": "Código Master PC IPTV",
     "directories": { "output": "release" },
     "files": ["dist/**/*", "dist-electron/**/*", "package.json"],
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "Codigo-Master-PC-Setup-${version}.${ext}" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "Codigo-Master-PC-IPTV-Setup-${version}.${ext}" },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "createStartMenuShortcut": true }
   }
 }
