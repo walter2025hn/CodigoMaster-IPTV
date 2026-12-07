@@ -15,7 +15,7 @@ function readAttributes(line: string): Record<string, string> {
 function classifyMedia(group: string, name: string, url: string, attrs: Record<string, string>): MediaKind {
   const groupText = normalize(group);
   const nameText = normalize(name);
-  const urlText = normalize(decodeURIComponent(url));
+  const urlText = normalize(url);
   const declared = normalize(attrs['tvg-type'] || attrs['media-type'] || attrs['type'] || '');
 
   // Las etiquetas explícitas del proveedor tienen prioridad sobre las extensiones.
