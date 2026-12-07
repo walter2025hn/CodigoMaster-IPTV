@@ -1,29 +1,29 @@
 # Código Master PC IPTV
 
-Aplicación IPTV de escritorio para Windows 10/11 x64, construida desde una base limpia con Electron, React y TypeScript.
+Reproductor IPTV de escritorio para Windows 10/11 x64, creado con Electron, React y TypeScript.
 
 ## Primera etapa
-- Base de escritorio segura con Electron (context isolation y sin Node en renderer).
-- Importar listas locales M3U/M3U8.
-- Leer canales, categorías, logos y metadatos de M3U.
+- Arquitectura Electron segura: context isolation, sandbox y sin Node en renderer.
+- Importar listas M3U/M3U8 locales.
+- Leer nombres, grupos, logos y enlaces.
 - Conectar mediante Xtream Codes.
-- Catálogo organizado por Canales, Películas y Series.
-- Reproducción HLS, búsqueda, categorías y favoritos.
-- Workflow de GitHub Actions para generar instalador Windows.
+- Catálogo separado en Canales, Películas y Series.
+- Reproducción HLS, búsqueda, filtros y favoritos.
+- GitHub Actions para compilar instalador Windows.
 
-## Requisitos de desarrollo
-Node.js 22 o posterior.
+## Desarrollo
+Requiere Node.js 22 o posterior.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Crear instalador
+## Instalador Windows
 ```bash
 npm run dist:win
 ```
-El instalador se guarda en `release/`. En GitHub Actions se publica como artefacto del workflow **Build Windows Installer**.
+El instalador se guarda en `release/`. GitHub Actions también lo publica como artefacto del workflow.
 
-## Privacidad y contenido
-La aplicación no incluye listas, canales ni credenciales. El usuario debe añadir servicios y listas que esté autorizado a utilizar. Las credenciales de Xtream se procesan en la sesión; no se envían a Código Master ni a un servidor externo.
+## Contenido y privacidad
+La aplicación no incluye listas ni canales. El usuario debe añadir contenido y servicios que esté autorizado a utilizar. Las credenciales Xtream se procesan localmente durante la sesión y no se envían a Código Master.
