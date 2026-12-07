@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Hls from 'hls.js';
+import mpegts from 'mpegts.js';
 import { Activity, Clapperboard, Film, Heart, ListVideo, Play, Plus, Search, Settings2, Tv, Upload, X, MonitorPlay, Maximize2 } from 'lucide-react';
 import { parseM3U, type MediaItem, type MediaKind } from './lib/playlist';
 import { mapXtreamCatalog } from './lib/xtream';
@@ -9,12 +10,57 @@ export default function App() {
   const [items,setItems] = useState<MediaItem[]>([]); const [section,setSection] = useState<Section>('live'); const [active,setActive] = useState<MediaItem|null>(null);
   const [search,setSearch] = useState(''); const deferredSearch = useDeferredValue(search); const [visibleCount,setVisibleCount] = useState(120); const [category,setCategory] = useState('Todas'); const [favorites,setFavorites] = useState<string[]>([]);
   const [message,setMessage] = useState('Importa una lista M3U o conecta tu cuenta Xtream Codes.'); const [modal,setModal] = useState(false);
-  const [server,setServer] = useState(''); const [username,setUsername] = useState(''); const [password,setPassword] = useState(''); const video = useRef<HTMLVideoElement>(null); const hls = useRef<Hls|null>(null);
+  const [server,setServer] = useState(''); const [username,setUsername] = useState(''); const [password,setPassword] = useState(''); const video = useRef<HTMLVideoElement>(null); const hls = useRef<Hls|null>(null); const tsPlayer = useRef<ReturnType<typeof mpegts.createPlayer>|null>(null);
   const filtered = useMemo(() => items.filter(x => (section==='favorites'?favorites.includes(x.id):x.kind===section) && (category==='Todas'||x.group===category) && x.name.toLowerCase().includes(deferredSearch.toLowerCase())),[items,section,category,favorites,deferredSearch]);
   const visibleItems = filtered.slice(0,visibleCount);
   useEffect(()=>{setVisibleCount(120);},[section,category,deferredSearch,items]);
   const categories = useMemo(()=>['Todas',...Array.from(new Set(items.filter(x=>section==='favorites'?favorites.includes(x.id):x.kind===section).map(x=>x.group))).sort()],[items,section,favorites]);
-  function play(item:MediaItem) { setActive(item); const el=video.current; if(!el)return; hls.current?.destroy(); if(item.url.includes('.m3u8')&&Hls.isSupported()){const player=new Hls({enableWorker:true,capLevelToPlayerSize:true});hls.current=player;player.loadSource(item.url);player.attachMedia(el);}else{el.src=item.url;el.load();} el.play().catch(()=>setMessage('No se pudo iniciar el contenido. Verifica el enlace y el formato del stream.')); }
+  function play(item:MediaItem) {
+    setActive(item);
+    const el=video.current;
+    if(!el)return;
+    hls.current?.destroy(); hls.current=null;
+    tsPlayer.current?.destroy(); tsPlayer.current=null;
+    el.pause(); el.removeAttribute('src'); el.load();
+    el.preload='auto'; el.playsInline=true;
+    setMessage('Preparando reproducción: '+item.name);
+    const isLive=item.kind==='live';
+    const isHls=/\.m3u8(?:$|[?#])/i.test(item.url);
+    const isTransportStream=/\.(?:ts|m2ts)(?:$|[?#])/i.test(item.url);
+    const startPlayback=()=>{ el.play().catch(()=>setMessage('El contenido está cargado. Pulsa reproducir si el proveedor bloquea la reproducción automática.')); };
+    if(isHls && Hls.isSupported()){
+      const player=new Hls({
+        enableWorker:true, lowLatencyMode:isLive, capLevelToPlayerSize:true, startLevel:-1,
+        liveSyncDurationCount:3, liveMaxLatencyDurationCount:6, maxLiveSyncPlaybackRate:1.2,
+        maxBufferLength:isLive?20:30, maxMaxBufferLength:isLive?40:60, backBufferLength:30, maxBufferHole:0.5,
+        manifestLoadingTimeOut:20000, manifestLoadingMaxRetry:4, manifestLoadingRetryDelay:1000,
+        levelLoadingTimeOut:20000, levelLoadingMaxRetry:4, fragLoadingTimeOut:30000, fragLoadingMaxRetry:6,
+        fragLoadingRetryDelay:1000
+      });
+      hls.current=player;
+      player.on(Hls.Events.MANIFEST_PARSED,()=>{setMessage('Reproduciendo: '+item.name);startPlayback();});
+      player.on(Hls.Events.ERROR,(_event,data)=>{
+        if(!data.fatal)return;
+        if(data.type===Hls.ErrorTypes.NETWORK_ERROR){setMessage('Reconectando con el servidor…');player.startLoad();}
+        else if(data.type===Hls.ErrorTypes.MEDIA_ERROR){setMessage('Recuperando decodificación de audio y video…');player.recoverMediaError();}
+        else{setMessage('No se pudo reproducir este HLS. Comprueba el enlace o el servidor del proveedor.');player.destroy();if(hls.current===player)hls.current=null;}
+      });
+      player.loadSource(item.url); player.attachMedia(el); return;
+    }
+    if(isTransportStream && mpegts.isSupported()){
+      const player=mpegts.createPlayer({type:'mpegts',isLive,url:item.url},{
+        enableWorker:true,enableStashBuffer:true,stashInitialSize:isLive?128:384,
+        liveBufferLatencyChasing:isLive,liveBufferLatencyMaxLatency:3,liveBufferLatencyMinRemain:1,
+        autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:30,autoCleanupMinBackwardDuration:15
+      });
+      tsPlayer.current=player;
+      player.on(mpegts.Events.ERROR,()=>setMessage('La transmisión tuvo un error. Puede ser el enlace, el servidor o la conexión.'));
+      player.attachMediaElement(el); player.load(); player.play().then(()=>setMessage('Reproduciendo: '+item.name)).catch(()=>setMessage('Pulsa reproducir para iniciar el contenido.')); return;
+    }
+    if(isHls && el.canPlayType('application/vnd.apple.mpegurl')){el.src=item.url;el.load();startPlayback();return;}
+    el.src=item.url;el.load();startPlayback();
+  }
+  useEffect(()=>()=>{hls.current?.destroy();tsPlayer.current?.destroy();},[]);
   async function importM3U(){try{const file=await window.desktop.openPlaylist();if(!file)return;const parsed=parseM3U(file.content);setItems(parsed);setSection('live');setCategory('Todas');setMessage(parsed.length+' elementos importados desde '+file.path);}catch(e){setMessage('Error al abrir la lista: '+String(e));}}
   async function connect(e:React.FormEvent){e.preventDefault();try{setMessage('Conectando y leyendo catálogo…');const data=await window.desktop.loadXtreamCatalog({server,username,password});const parsed=mapXtreamCatalog(data);setItems(parsed);setSection('live');setCategory('Todas');setModal(false);setMessage('Conexión realizada: '+parsed.length+' elementos recibidos.');}catch(err){setMessage('No se pudo conectar: '+(err instanceof Error?err.message:String(err)));}}
   const menu: {id:Section;icon:any;label:string}[]=[{id:'live',icon:Tv,label:'Canales'},{id:'movie',icon:Film,label:'Películas'},{id:'series',icon:Clapperboard,label:'Series'},{id:'favorites',icon:Heart,label:'Favoritos'}];
