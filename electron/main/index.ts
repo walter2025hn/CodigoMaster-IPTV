@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 type XtreamInput = { server: string; username: string; password: string };
 function createWindow() {
-  const win = new BrowserWindow({ width: 1480, height: 940, minWidth: 1080, minHeight: 680, backgroundColor: '#070b14', title: 'Código Master PC IPTV', webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  const win = new BrowserWindow({ width: 1480, height: 940, minWidth: 1080, minHeight: 680, backgroundColor: '#070b14', title: 'Código Master PC IPTV', icon: join(__dirname, '../../dist/codigo-master-eagle.ico'), webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   win.setFullScreenable(true);
   win.webContents.on('before-input-event', (_event, input) => { if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); } else if (input.type === 'keyDown' && input.key === 'Escape' && win.isFullScreen()) { win.setFullScreen(false); } });
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL); else win.loadFile(join(__dirname, '../../dist/index.html'));
