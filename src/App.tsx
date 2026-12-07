@@ -59,7 +59,7 @@ export default function App() {
       });
       tsPlayer.current=player;
       player.on(mpegts.Events.ERROR,()=>setMessage('La transmisión tuvo un error. Puede ser el enlace, el servidor o la conexión.'));
-      player.attachMediaElement(el); player.load(); player.play().then(()=>setMessage('Reproduciendo: '+item.name)).catch(()=>setMessage('Pulsa reproducir para iniciar el contenido.')); return;
+      player.attachMediaElement(el); player.load(); Promise.resolve(player.play()).then(()=>setMessage('Reproduciendo: '+item.name)).catch(()=>setMessage('Pulsa reproducir para iniciar el contenido.')); return;
     }
     if(isHls && el.canPlayType('application/vnd.apple.mpegurl')){el.src=item.url;el.load();startPlayback();return;}
     el.src=item.url;el.load();startPlayback();
