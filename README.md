@@ -1,18 +1,18 @@
-# Código Master PC
+# Código Master PC IPTV
 
-Reproductor IPTV de escritorio para Windows 10/11 (x64), construido con Electron, React y TypeScript.
+Aplicación IPTV de escritorio para Windows 10/11 x64, construida desde una base limpia con Electron, React y TypeScript.
 
-## Funciones iniciales
-- Importación local de listas M3U/M3U8.
-- Lectura de canales, grupos, logos y nombres desde M3U.
-- Conexión Xtream Codes y carga inicial de canales en vivo.
-- Reproducción HLS mediante hls.js y reproducción nativa cuando el formato lo permite.
-- Búsqueda, filtros por categoría y favoritos.
-- Interfaz oscura azul/negro.
-- Generación de instalador NSIS para Windows mediante GitHub Actions.
+## Primera etapa
+- Base de escritorio segura con Electron (context isolation y sin Node en renderer).
+- Importar listas locales M3U/M3U8.
+- Leer canales, categorías, logos y metadatos de M3U.
+- Conectar mediante Xtream Codes.
+- Catálogo organizado por Canales, Películas y Series.
+- Reproducción HLS, búsqueda, categorías y favoritos.
+- Workflow de GitHub Actions para generar instalador Windows.
 
-## Desarrollo
-Requiere Node.js 22+.
+## Requisitos de desarrollo
+Node.js 22 o posterior.
 
 ```bash
 npm install
@@ -21,10 +21,9 @@ npm run dev
 
 ## Crear instalador
 ```bash
-npm run typecheck
 npm run dist:win
 ```
-El instalador se genera en `release/`. También se ejecuta automáticamente el workflow **Build Windows installer** al subir cambios a `main`; el .exe queda como artefacto de GitHub Actions.
+El instalador se guarda en `release/`. En GitHub Actions se publica como artefacto del workflow **Build Windows Installer**.
 
-## Nota
-El usuario debe proporcionar listas y credenciales de servicios IPTV para los que tenga autorización. La app no incluye canales ni contenido de terceros. Las credenciales Xtream se utilizan en memoria durante la sesión; el almacenamiento seguro persistente y la importación de VOD/series quedan para la siguiente etapa.
+## Privacidad y contenido
+La aplicación no incluye listas, canales ni credenciales. El usuario debe añadir servicios y listas que esté autorizado a utilizar. Las credenciales de Xtream se procesan en la sesión; no se envían a Código Master ni a un servidor externo.
