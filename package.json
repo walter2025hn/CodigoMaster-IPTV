@@ -49,7 +49,7 @@
         }
       ],
       "artifactName": "Codigo-Master-PC-IPTV-Setup-${version}.${ext}",
-      "icon": "dist/codigo-master-eagle.ico"
+      "icon": "public/codigo-master-eagle.ico"
     },
     "nsis": {
       "oneClick": false,
