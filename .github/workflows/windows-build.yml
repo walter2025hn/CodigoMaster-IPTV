@@ -7,6 +7,8 @@ on:
       - 'src/**'
       - 'electron/**'
       - 'package.json'
+      - 'tsconfig.json'
+      - 'index.html'
       - 'electron.vite.config.ts'
       - '.github/workflows/windows-build.yml'
 permissions:
@@ -19,12 +21,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - run: npm install
       - run: npm run typecheck
       - run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
-          name: Codigo-Master-PC-Windows
+          name: Codigo-Master-PC-IPTV-Windows
           path: release/*.exe
           if-no-files-found: error
